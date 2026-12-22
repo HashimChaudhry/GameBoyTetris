@@ -1,0 +1,13 @@
+-I/opt/gbdk/include/
+-D__PORT_sm83
+-D__TARGET_gb
+-D__SDCC
+-D__sfr=unsigned char
+-D__at(x)=
+-D__banked=
+-D__nonbanked=
+-D__critical=
+-D__naked=
+-D__sdcccall(x)=
+-D__preserves_regs(...)=
+-D__interrupt(x)=
