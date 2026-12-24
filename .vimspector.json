@@ -1,0 +1,26 @@
+{
+    "adapters": {
+        "emulicious": {
+            "host": "127.0.0.1",
+            "port": 58870
+        }
+    },
+    "configurations": {
+        "Emulicious": {
+            "adapter": "emulicious",
+            "breakpoints": {
+                "exception": {
+                    "exception_name_1": "",
+                    "exception_name_2": "N",
+                    "exception_name_3": "Y"
+                }
+            },
+            "configuration": {
+                "request": "launch",
+				"program": "$HOME/GameDev/Gameboy/Tetris/build/tetris.gb",
+                "type": "emulicious-debugger",
+				"stopOnEntry": true
+            }
+        }
+    }
+}

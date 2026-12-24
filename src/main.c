@@ -1,23 +1,33 @@
 #include <gb/gb.h>
 #include <gb/cgb.h>
+#include <gbdk/emu_debug.h>
 #include "./tetromino.h"
-#include "./cimage/square.h"
+
+void initialize() {
+	while(!(joypad() & J_START)) { // Wait until the user starts the game
+		vsync();
+	}  
+	uint8_t high = DIV_REG;
+	initialize_tetromino();
+}
+
 
 void main() {
-	
 	SPRITES_8x8;
-
-	set_sprite_data(0x00, 0x01, square_tiles);
-	set_sprite_palette(0, 0x01, square_palettes);
-	set_sprite_tile(0, 0x00);
-	set_sprite_prop(0, S_FLIPX);
-
-	move_sprite(0, 80, 72);
-
 	SHOW_SPRITES;
 	DISPLAY_ON;
 
+                                                                             
+	// If hardware mode is color Gameboy then we need to set palette 0 to be compatible
+	// with DMG/GBP
+	if(_cpu == CGB_TYPE) {
+		set_default_palette();
+	}
+
+	initialize();
+	draw_tetromino(masks[I]);
+
 	while(1) {
-		wait_vbl_done();
+		vsync();
 	}
 }

@@ -1,24 +1,21 @@
 #ifndef TETROMINO_H
 #define TETROMINO_H
 
+#define NUM_TETROMINO_ROWS 		4	
+#define NUM_TETROMINO_COLUMNS	4	
+
 #include <stdint.h>
 
 typedef enum {
-	T, S, L, J, O, Z, I
+	T, S, L, J, O, Z, I, NUM_TETROMINO_TYPES
 } TetrominoType; 
 
-static const uint16_t mask[] = {
-	[T] = 0b0100111000000000,
-	[S] = 0b0110110000000000, 
-	[L] = 0b1000100011000000,
-	[J] = 0b0100010011000000,
-	[O] = 0b1100110000000000,
-	[Z] = 0b1100011000000000,
-	[I] = 0b1000100010001000
-};
+extern const uint16_t masks[NUM_TETROMINO_TYPES];
 
-uint16_t generate_random_tetromino(); 	// Generates a random TetrominoType
-uint16_t rotateTetromino(uint16_t mask);	// Rotate a TetrominoType	
-void drawTetromino(uint16_t);
+
+uint16_t generate_random_tetromino(void); 	// Generates a random TetrominoType
+uint16_t rotate_tetromino(uint16_t mask);	// Rotate a TetrominoType	
+void draw_tetromino(uint16_t mask);			// Draw a tetromino given a bitmask
+void initialize_tetromino(void);
 
 #endif
