@@ -5,6 +5,12 @@ DEBUG ?= 0
 
 ifeq ($(DEBUG), 1) 
 	CFLAGS += -debug
+	CFLAGS += -Wf--no-peep
+	CFLAGS += -Wf--nogcse
+	CFLAGS += -Wf--noinvariant
+	CFLAGS += -Wf--noinduction
+	CFLAGS += -Wf--noloopreverse
+	CFLAGS += -Wf--nolabelopt
 	LFLAGS += -debug
 endif
 

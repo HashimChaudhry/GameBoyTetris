@@ -1,8 +1,7 @@
 #ifndef TETROMINO_H
 #define TETROMINO_H
 
-#define NUM_TETROMINO_ROWS 		4	
-#define NUM_TETROMINO_COLUMNS	4	
+#define NUM_TETROMINO_SQUARE_WIDTH		4	
 
 #include <stdint.h>
 
