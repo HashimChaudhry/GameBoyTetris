@@ -1,8 +1,8 @@
 #include <rand.h>
-#include <gbdk/emu_debug.h>
 #include <stdint.h>
+#include <gbdk/emu_debug.h>
 #include "tetromino.h"
-#include "./cimage/square.h"
+#include "gb/gb.h"
 
 const uint16_t masks[NUM_TETROMINO_TYPES] = {
 	[T] = 0b0100111000000000,
@@ -14,52 +14,61 @@ const uint16_t masks[NUM_TETROMINO_TYPES] = {
 	[I] = 0b1000100010001000
 };
 
-void initialize_tetromino() {
-	set_sprite_data(0x00, 0x01, square_tiles);
-	set_sprite_palette(0x02, 0x01, square_palettes);
-}
-void draw_tetromino(uint16_t mask) {
-	uint8_t total_tiles = NUM_TETROMINO_SQUARE_WIDTH * NUM_TETROMINO_SQUARE_WIDTH;
+uint8_t total_tiles = TETROMINO_COORD_WIDTH * TETROMINO_COORD_WIDTH; 
 
+// Draw a tetromino around its center point this is based on 
+// the distance from the center point taken in the Cartesian plane
+void draw_tetromino(Tetromino tetromino, uint8_t x, uint8_t y) {
+	uint8_t sprite_number = 0;
 	for(uint8_t currSprite = 0; currSprite < total_tiles; currSprite++) {
-		if((mask >> 15) & 1U) {
-			set_sprite_tile(currSprite, 0x00);
-			set_sprite_prop(currSprite, S_PAL(2));
-			move_sprite(currSprite, 80 + ((currSprite % 4) * 8), (72 + ((uint8_t)(currSprite / 4) * 8)));
+		if((tetromino.mask >> 15) & 1U) {
+			set_sprite_tile(sprite_number, 0x00);
+			set_sprite_prop(sprite_number, S_PAL(2));
+
+			move_sprite(sprite_number, 80 + ((currSprite % 4) * 8), (72 + ((uint8_t)(currSprite / 4) * 8)));
+			sprite_number += 1;
 		}
-		mask <<= 1;
+		tetromino.mask <<= 1;
 	}
 }
 
-uint16_t rotate_tetromino(uint16_t mask) {
-	uint16_t extractMask = 0x1;
-	uint16_t square_size = NUM_TETROMINO_SQUARE_WIDTH;
+// Convert a bit position to corresponding xy Cartesian coordinates 
+uint16_t bit_to_y_coordinate(uint8_t bit_position) {
+	return (uint16_t) bit_position / TETROMINO_COORD_WIDTH;
+}
+
+uint16_t bit_to_x_coordinate(uint8_t bit_position) {
+	return (uint16_t) bit_position % TETROMINO_COORD_WIDTH;
+}
+
+// Tetromino rotation algorithm; always done from the center of the local coordinate system
+Tetromino* rotate_tetromino(Tetromino* tetromino) {
+	uint16_t double_pivot_center = TETROMINO_COORD_WIDTH - 1;
 	uint16_t result = 0;
-	uint16_t curr_bit = 0;
-
-	for(;curr_bit < sizeof(mask) * 8; curr_bit++) {
-		uint16_t bit_value = 0;
-
-		// Determine the planar coordinates from the bit position
- 		uint16_t x = curr_bit % square_size;
-		uint16_t y = curr_bit / square_size;
-		EMU_printf("x = %u ", x);
-		EMU_printf("y = %u", y);
+	
+	// Conduct the rotation
+	uint16_t extract_bit = 0x1;
+	for(uint8_t curr_bit = 0; curr_bit < sizeof(tetromino->mask) * 8; curr_bit++) {
+		uint8_t bit_to_rotate = (tetromino->mask >> curr_bit) & 0x01; 
+		uint16_t x = bit_to_x_coordinate(curr_bit); 
+		uint16_t y = bit_to_y_coordinate(curr_bit); 
 		
-		// Determine the bit that maps here 
-		uint16_t image_bit = (square_size * x) + ((square_size + 1 - y - 2) % square_size);
-		bit_value = (mask & (0x1 << image_bit)) >> image_bit;
-		
-		EMU_printf("image_bit = %u ", image_bit);
-		EMU_printf("bit_value = %u ", bit_value);
+		uint16_t temp = x;
+		x = y;
+		y = double_pivot_center - temp;
 
-		result |= bit_value << curr_bit;
-		EMU_printf("result: %u\n", result);
+		uint8_t rotated_to = TETROMINO_COORD_WIDTH * y + (x % TETROMINO_COORD_WIDTH);
+		result |= (bit_to_rotate << rotated_to);
 	}
 
-	return result;
+	// Build and return the new tetromino
+	tetromino->mask = result;
+	tetromino->center_x = tetromino->center_y;
+	tetromino->center_y = double_pivot_center - tetromino->center_x;
+	return tetromino; // To chain multiple calls
 }
 
+// generate a random Tetromino
 uint16_t generate_random_tetromino() {
 	uint8_t randomIndex = rand() % 7;
 	return masks[randomIndex];
