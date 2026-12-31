@@ -17,7 +17,7 @@
             },
             "configuration": {
                 "request": "launch",
-				"program": "$HOME/GameDev/Gameboy/Tetris/build/tetris.gb",
+				"program": "./build/tetris.gb",
                 "type": "emulicious-debugger",
 				"stopOnEntry": true
             }
